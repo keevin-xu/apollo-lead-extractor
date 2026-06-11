@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.schemas.leads import LeadsResponse
 from app.schemas.search_jobs import SearchJobCreate, SearchJobResponse, SearchJobStatusResponse
 from app.services.export import csv_filename, leads_to_csv
+from app.services.job_queue import enqueue_search_pipeline
 from app.services.search_jobs import (
     create_search_job as create_search_job_record,
     get_search_job as get_search_job_record,
@@ -17,9 +18,12 @@ router = APIRouter()
 
 @router.post("", response_model=SearchJobResponse)
 def create_search_job(
-    payload: SearchJobCreate, db: Session = Depends(get_db)
+    payload: SearchJobCreate,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
 ) -> SearchJobResponse:
     job = create_search_job_record(db, payload)
+    enqueue_search_pipeline(job.id, background_tasks)
     return SearchJobResponse(job_id=job.id, status=job.status)
 
 

@@ -29,5 +29,9 @@ class Settings(BaseSettings):
     def is_sqlite(self) -> bool:
         return self.sqlalchemy_database_url.startswith("sqlite")
 
+    @property
+    def has_redis(self) -> bool:
+        return bool(self.redis_url)
+
 
 settings = Settings()

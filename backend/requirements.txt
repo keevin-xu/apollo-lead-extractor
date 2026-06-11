@@ -7,3 +7,5 @@ psycopg[binary]
 httpx
 python-dotenv
 pytest
+celery
+redis

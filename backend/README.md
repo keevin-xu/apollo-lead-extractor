@@ -106,6 +106,26 @@ failed
 
 The automated tests pass fake OpenAI and Apollo services into the pipeline, so tests do not spend API credits.
 
+## Background Jobs
+
+Without `REDIS_URL`, `POST /api/search-jobs` runs the pipeline with FastAPI `BackgroundTasks`.
+
+With `REDIS_URL`, `POST /api/search-jobs` enqueues the job to Celery. Run the worker separately:
+
+```bash
+PYTHONPATH=. celery -A app.workers.celery_app.celery_app worker --loglevel=info
+```
+
+Render background worker settings:
+
+```text
+Root directory: backend
+Build command: python3 -m pip install -r requirements.txt
+Start command: PYTHONPATH=. celery -A app.workers.celery_app.celery_app worker --loglevel=info
+```
+
+The worker needs the same env vars as the API service, plus `REDIS_URL`.
+
 ## Controlled Live Smoke Test
 
 Before a real run, lower caps:
